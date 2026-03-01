@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Agenda — A Refined Task List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #0d0d0d;
+            min-height: 100vh;
+            padding: 60px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(184, 157, 102, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(184, 157, 102, 0.05) 0%, transparent 50%),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 100px,
+                    rgba(184, 157, 102, 0.02) 100px,
+                    rgba(184, 157, 102, 0.02) 101px
+                );
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header .ornament {
+            color: #b89d66;
+            font-size: 1.5rem;
+            letter-spacing: 1rem;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        .header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            color: #b89d66;
+            font-size: 3.5rem;
+            font-weight: 400;
+            letter-spacing: 0.3rem;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .header .tagline {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.75rem;
+            letter-spacing: 0.4rem;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        .input-section {
+            background: linear-gradient(145deg, #1a1a1a 0%, #141414 100%);
+            border: 1px solid rgba(184, 157, 102, 0.2);
+            border-radius: 0;
+            padding: 32px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .input-section::before,
+        .input-section::after {
+            content: '◆';
+            position: absolute;
+            color: #b89d66;
+            font-size: 0.6rem;
+            opacity: 0.5;
+        }
+
+        .input-section::before {
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .input-section::after {
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 16px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            padding: 18px 24px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(184, 157, 102, 0.3);
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            letter-spacing: 0.05rem;
+            transition: all 0.4s ease;
+            outline: none;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #b89d66;
+            background: rgba(184, 157, 102, 0.05);
+        }
+
+        .input-wrapper input::placeholder {
+            color: rgba(255,255,255,0.3);
+            font-style: italic;
+        }
+
+        .add-btn {
+            padding: 18px 36px;
+            background: transparent;
+            border: 1px solid #b89d66;
+            color: #b89d66;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .add-btn:hover {
+            background: #b89d66;
+            color: #0d0d0d;
+        }
+
+        .lists-container {
+            display: grid;
+            gap: 40px;
+        }
+
+        .list-section {
+            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
+            border: 1px solid rgba(184, 157, 102, 0.15);
+            padding: 0;
+            position: relative;
+        }
+
+        .list-header {
+            display: flex;
+            align-items: center;
+            padding: 24px 32px;
+            border-bottom: 1px solid rgba(184, 157, 102, 0.15);
+            background: rgba(184, 157, 102, 0.03);
+        }
+
+        .list-header .icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+        }
+
+        .list-header .icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: #b89d66;
+            stroke-width: 1.5;
+        }
+
+        .list-header h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: #fff;
+            letter-spacing: 0.15rem;
+            text-transform: uppercase;
+        }
+
+        .list-header .count {
+            margin-left: auto;
+            color: #b89d66;
+            font-size: 0.75rem;
+            letter-spacing: 0.1rem;
+            font-weight: 400;
+        }
+
+        .todo-list {
+            list-style: none;
+            padding: 8px 0;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            transition: all 0.3s ease;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .todo-item:hover {
+            background: rgba(184, 157, 102, 0.03);
+        }
+
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border: 1px solid rgba(184, 157, 102, 0.5);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .checkbox:hover {
+            border-color: #b89d66;
+            background: rgba(184, 157, 102, 0.1);
+        }
+
+        .checkbox.checked {
+            background: #b89d66;
+            border-color: #b89d66;
+        }
+
+        .checkbox svg {
+            width: 12px;
+            height: 12px;
+            stroke: #0d0d0d;
+            stroke-width: 2.5;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .checkbox.checked svg {
+            opacity: 1;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.85);
+            word-break: break-word;
+            font-weight: 300;
+            letter-spacing: 0.02rem;
+            line-height: 1.5;
+        }
+
+        .done-section .todo-text {
+            color: rgba(255,255,255,0.35);
+            text-decoration: line-through;
+            text-decoration-color: rgba(184, 157, 102, 0.4);
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .todo-item:hover .action-btn {
+            opacity: 1;
+        }
+
+        .action-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke-width: 1.5;
+        }
+
+        .restore-btn svg {
+            stroke: #b89d66;
+        }
+
+        .restore-btn:hover {
+            border-color: rgba(184, 157, 102, 0.3);
+            background: rgba(184, 157, 102, 0.1);
+        }
+
+        .delete-btn svg {
+            stroke: #8b4d4d;
+        }
+
+        .delete-btn:hover {
+            border-color: rgba(139, 77, 77, 0.3);
+            background: rgba(139, 77, 77, 0.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: rgba(255,255,255,0.25);
+        }
+
+        .empty-state .ornament {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: rgba(184, 157, 102, 0.3);
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            font-weight: 300;
+            letter-spacing: 0.1rem;
+            font-style: italic;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.7rem;
+            letter-spacing: 0.3rem;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 40px 16px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+                letter-spacing: 0.15rem;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            .add-btn {
+                padding: 16px;
+            }
+
+            .todo-item {
+                padding: 16px 20px;
+            }
+
+            .action-btn {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="ornament">— ✦ —</div>
+            <h1>The Agenda</h1>
+            <p class="tagline">Curate your day with intention</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-wrapper">
+                <input type="text" id="todoInput" placeholder="What requires your attention?" autofocus>
+                <button class="add-btn" onclick="addTodo()">Add Task</button>
+            </div>
+        </div>
+
+        <div class="lists-container">
+            <div class="list-section todo-section">
+                <div class="list-header">
+                    <div class="icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                    <h2>Pending</h2>
+                    <span class="count" id="todoCount">0 items</span>
+                </div>
+                <ul class="todo-list" id="todoList"></ul>
+            </div>
+
+            <div class="list-section done-section">
+                <div class="list-header">
+                    <div class="icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                    <h2>Accomplished</h2>
+                    <span class="count" id="doneCount">0 items</span>
+                </div>
+                <ul class="todo-list" id="doneList"></ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            ◆ Excellence in every detail ◆
+        </div>
+    </div>
+
+    <script>
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        let dones = JSON.parse(localStorage.getItem('dones')) || [];
+
+        function saveToStorage() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+            localStorage.setItem('dones', JSON.stringify(dones));
+        }
+
+        function renderLists() {
+            const todoList = document.getElementById('todoList');
+            const doneList = document.getElementById('doneList');
+            const todoCount = document.getElementById('todoCount');
+            const doneCount = document.getElementById('doneCount');
+
+            todoCount.textContent = todos.length + (todos.length === 1 ? ' item' : ' items');
+            doneCount.textContent = dones.length + (dones.length === 1 ? ' item' : ' items');
+
+            if (todos.length === 0) {
+                todoList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="ornament">❧</div>
+                        <p>Your slate is clean. Add a task to begin.</p>
+                    </div>
+                `;
+            } else {
+                todoList.innerHTML = todos.map((todo, index) => `
+                    <li class="todo-item">
+                        <div class="checkbox" onclick="completeTodo(${index})">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <span class="todo-text">${escapeHtml(todo)}</span>
+                    </li>
+                `).join('');
+            }
+
+            if (dones.length === 0) {
+                doneList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="ornament">✦</div>
+                        <p>Accomplishments shall be recorded here.</p>
+                    </div>
+                `;
+            } else {
+                doneList.innerHTML = dones.map((done, index) => `
+                    <li class="todo-item">
+                        <div class="checkbox checked" onclick="restoreTodo(${index})">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <span class="todo-text">${escapeHtml(done)}</span>
+                        <button class="action-btn restore-btn" onclick="restoreTodo(${index})" title="Restore to pending">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="1 4 1 10 7 10"></polyline>
+                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                            </svg>
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteDone(${index})" title="Remove permanently">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            
+            if (text) {
+                todos.unshift(text);
+                saveToStorage();
+                renderLists();
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function completeTodo(index) {
+            const completed = todos.splice(index, 1)[0];
+            dones.unshift(completed);
+            saveToStorage();
+            renderLists();
+        }
+
+        function restoreTodo(index) {
+            const restored = dones.splice(index, 1)[0];
+            todos.unshift(restored);
+            saveToStorage();
+            renderLists();
+        }
+
+        function deleteDone(index) {
+            dones.splice(index, 1);
+            saveToStorage();
+            renderLists();
+        }
+
+        document.getElementById('todoInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        renderLists();
+    </script>
+</body>
+</html>
